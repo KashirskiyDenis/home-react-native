@@ -34,7 +34,7 @@ const HomeScreen = ({ navigation }) => {
       const response = await apiRequest({
         endpoint: ENDPOINTS.deviceList,
         signal: controller.signal,
-        method : "GET",
+        method: "GET",
       });
 
       setDevices(response);

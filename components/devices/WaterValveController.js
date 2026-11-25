@@ -2,16 +2,9 @@ import { View } from "react-native";
 import BoolRow from "../BoolRow";
 import ValueRow from "../ValueRow";
 import { DEVICE_PROPERTY_LABELS } from "../../constants/labels";
+import { PROPERTY_CONFIG } from "../../constants/propertyConfig";
 import commonStyles from "../../styles/commonStyles";
 import { parseSensors } from "../../utils/utils";
-
-const PROPERTY_CONFIG = {
-  use_time: { type: "value" },
-  alarm: { type: "bool" },
-  cleaning: { type: "bool" },
-  journal: { type: "navigate", action: "journal" },
-  sensors: { type: "navigate", action: "sensors" },
-};
 
 const WaterValveController = ({
   properties,
@@ -28,7 +21,7 @@ const WaterValveController = ({
   return (
     <View>
       {properties.map((property) => {
-        const config = PROPERTY_CONFIG[property.code];
+        const config = PROPERTY_CONFIG.waterValveController[property.code];
 
         if (!config) return null;
 
@@ -41,8 +34,10 @@ const WaterValveController = ({
               label={label}
               value={property.value}
               valueStyle={commonStyles.textBold}
-              accessory="edit"
-              onPress={onEditPress}
+              {...(config.editable !== false && {
+                accessory: "edit",
+                onPress: () => onEditPress(property),
+              })}
             />
           );
         }

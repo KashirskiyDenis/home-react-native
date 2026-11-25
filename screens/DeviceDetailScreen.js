@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -12,20 +12,34 @@ import WaterValveController from "../components/devices/WaterValveController";
 import Thermostat from "../components/devices/Thermostat";
 import ValueRow from "../components/ValueRow";
 import PromptModal from "../components/PromptModal";
+import SelectionModal from "../components/SelectionModal";
 import commonStyles from "../styles/commonStyles";
 import { apiRequest, handleError } from "../utils/utils";
 
 const DeviceDetailScreen = ({ navigation, route }) => {
   const device = route.params?.device;
   const deviceId = device?.id;
-  const [promptModalVisible, setPromptModalVisible] = useState(false);
-  const [promptText, setPromptText] = useState("");
+
+  const [currentModalValue, setCurrentModalValue] = useState(null);
+  const [editingProperty, setEditingProperty] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
-  const [statuses, setStatuses] = useState(route.params?.device.status ?? []);
   const [properties, setProperties] = useState([]);
+
+  const isPrompt = editingProperty?.type === "value";
+  const isSelection = editingProperty && !isPrompt;
+
   const controllerRef = useRef(null);
   const isMountedRef = useRef(true);
+
+  const selectionData = useMemo(
+    () =>
+      (editingProperty?.values?.range ?? []).map((item) => ({
+        label: item,
+        value: item,
+      })),
+    [editingProperty],
+  );
 
   const fetchDeviceProperties = useCallback(async () => {
     controllerRef.current?.abort();
@@ -62,8 +76,8 @@ const DeviceDetailScreen = ({ navigation, route }) => {
     }
   }, [deviceId]);
 
-  const updateDeviceProperty = async (deviceId, statusCode, newValue) => {
-    updateStatus(statusCode, newValue);
+  const updateDeviceProperty = async (statusCode, newValue, oldValue) => {
+    updateProperty(statusCode, newValue);
 
     controllerRef.current?.abort();
 
@@ -82,7 +96,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
       const response = await apiRequest({
         endpoint: ENDPOINTS.deviceSetStatus,
         body: {
-          deviceId: deviceId,
+          deviceId,
           code: statusCode,
           value: newValue,
         },
@@ -90,7 +104,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
       });
     } catch (error) {
       setRefreshing(false);
-      updateStatus(statusCode, !newValue);
+      updateProperty(statusCode, oldValue);
       handleError(error, isTimeout);
     } finally {
       clearTimeout(timeoutId);
@@ -98,14 +112,6 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         setRefreshing(false);
       }
     }
-  };
-
-  const updateStatus = (code, value) => {
-    setStatuses((statuses) =>
-      statuses.map((item) =>
-        item.code === code ? { ...item, value: value } : item,
-      ),
-    );
   };
 
   const updateProperty = (code, value) => {
@@ -118,16 +124,19 @@ const DeviceDetailScreen = ({ navigation, route }) => {
     );
   };
 
-  const openModal = () => {
-    setPromptText("");
-    setPromptModalVisible(true);
-  };
+  const openModal = useCallback((property) => {
+    setEditingProperty(property);
+    setCurrentModalValue(property.value);
+  }, []);
 
-  const promptSubmit = () => {
-    if (promptText.trim().length === 0) {
-      return;
-    }
-    setPromptModalVisible(false);
+  const closeModal = useCallback(() => {
+    setEditingProperty(null);
+    setCurrentModalValue(null);
+  }, []);
+
+  const submitModal = () => {
+    closeModal();
+    updateProperty(editingProperty.code, currentModalValue);
   };
 
   const onJournalPress = (journal) => {
@@ -151,11 +160,19 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   return (
     <>
       <PromptModal
-        visible={promptModalVisible}
-        onClose={() => setPromptModalVisible(false)}
-        text={promptText}
-        onChangeText={setPromptText}
-        onSubmit={promptSubmit}
+        visible={isPrompt}
+        onClose={closeModal}
+        value={currentModalValue}
+        onChangeValue={setCurrentModalValue}
+        onSubmit={submitModal}
+      />
+      <SelectionModal
+        visible={isSelection}
+        onClose={closeModal}
+        value={currentModalValue}
+        data={selectionData}
+        onChangeValue={setCurrentModalValue}
+        onSubmit={submitModal}
       />
       <ScrollView
         style={commonStyles.container}

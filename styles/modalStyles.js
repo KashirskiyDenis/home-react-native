@@ -4,6 +4,7 @@ import {
   COLOR_BACKGROUND,
   COLOR_SCRIM,
   COLOR_TEXT_PRIMARY,
+  COLOR_BUTTON_PRESSED,
 } from "../constants/colors";
 
 const modalStyles = StyleSheet.create({
@@ -12,20 +13,30 @@ const modalStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: COLOR_SCRIM,
+    paddingHorizontal: 24,
+    paddingVertical: 40,
   },
   modalView: {
-    width: "87.5%",
+    width: "100%",
     backgroundColor: COLOR_BACKGROUND,
     borderRadius: 2,
+    overflow: "hidden",
   },
   modalTextBlock: {
     padding: 24,
+  },
+
+  modalScrollBlock: {
+    maxHeight: 224,
+    flexShrink: 1,
   },
   modalTextTitle: {
     fontSize: 20,
     fontWeight: "500",
     color: COLOR_TEXT_PRIMARY,
+    paddingHorizontal: 24,
     paddingBottom: 20,
+    paddingTop: 20,
   },
   modalTextInput: {
     fontSize: 14,
@@ -49,13 +60,22 @@ const modalStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     height: 36,
-    paddingHorizontal: 16,
+    paddingHorizontal: 8,
+    minWidth: 64,
     borderRadius: 2,
   },
   modalButtonText: {
     fontSize: 14,
     fontWeight: "500",
     color: COLOR_ACCENT,
+  },
+  modalScrollBorderTop: {
+    borderTopWidth: 1,
+    borderTopColor: COLOR_BUTTON_PRESSED,
+  },
+  modalScrollBorderBottom: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLOR_BUTTON_PRESSED,
   },
 });
 

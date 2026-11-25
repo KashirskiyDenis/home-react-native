@@ -17,6 +17,11 @@ const commonStyles = StyleSheet.create({
     borderColor: COLOR_BUTTON_PRESSED,
     justifyContent: "center",
   },
+  listItemWithoutBorder: {
+    paddingHorizontal: 16,
+    height: 48,
+    justifyContent: "center",
+  },
   listItemFlexRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -38,6 +43,28 @@ const commonStyles = StyleSheet.create({
   },
   textBold: {
     fontWeight: "600",
+  },
+  blockBTopShadow: {
+    boxShadow: [
+      {
+        offsetX: 0,
+        offsetY: 2,
+        blurRadius: 4,
+        spreadDistance: 2,
+        color: "rgba(0, 0, 0, 0.12)",
+      },
+    ],
+  },
+  blockBottomShadow: {
+    boxShadow: [
+      {
+        offsetX: 0,
+        offsetY: -2,
+        blurRadius: 4,
+        spreadDistance: 2,
+        color: "rgba(0, 0, 0, 0.12)",
+      },
+    ],
   },
 });
 

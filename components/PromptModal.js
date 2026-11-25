@@ -14,7 +14,7 @@ import {
 } from "../constants/colors";
 import modalStyles from "../styles/modalStyles";
 
-const PromptModal = ({ visible, onClose, text, onChangeText, onSubmit }) => {
+const PromptModal = ({ visible, value, onChangeValue, onClose, onSubmit }) => {
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -48,12 +48,12 @@ const PromptModal = ({ visible, onClose, text, onChangeText, onSubmit }) => {
               style={modalStyles.modalTextInput}
               placeholder="Новое значение"
               placeholderTextColor={COLOR_TEXT_SECONDARY}
-              onChangeText={onChangeText}
-              value={text}
+              onChangeText={onChangeValue}
+              value={value}
               returnKeyType="done"
               submitBehavior="submit"
               onSubmitEditing={() => {
-                if (!text.trim()) return;
+                if (!value.trim()) return;
 
                 onSubmit();
                 Keyboard.dismiss();

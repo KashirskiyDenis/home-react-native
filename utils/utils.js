@@ -58,7 +58,6 @@ export const apiRequest = async ({ endpoint, body, signal, method }) => {
 };
 
 export const handleError = (error, isTimeout) => {
-  console.log(error);
   if (error.name === "AbortError" && !isTimeout) return;
 
   Alert.alert(
