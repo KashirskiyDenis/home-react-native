@@ -44,6 +44,9 @@ const commonStyles = StyleSheet.create({
   textBold: {
     fontWeight: "600",
   },
+  textSecondary: {
+    color: COLOR_TEXT_SECONDARY,
+  },
   blockBTopShadow: {
     boxShadow: [
       {

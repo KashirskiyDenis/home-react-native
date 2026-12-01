@@ -1,22 +1,23 @@
 const string = (value) => value;
-const tenths = (value) => `${value / 10}°C`;
-const integer = (value) => `${value}°C`;
+const number = (value, scale = 1, unit = "°C") =>
+  `${value / 10 ** scale}${unit}`;
 
 export const PROPERTY_CONFIG = {
   thermostat: {
     mode: { type: "value", format: string },
     sensor_choose: { type: "value", format: string },
-    temp_set: { type: "value", format: tenths },
-    temp_correction: { type: "value", format: tenths },
-    temp_current: { type: "value", format: tenths, editable: false },
-    upper_temp: { type: "value", format: integer },
-    lower_temp: { type: "value", format: integer },
-    Temp_dif: { type: "value", format: integer },
+    temp_set: { type: "value", format: number },
+    temp_correction: { type: "value", format: number },
+    temp_current: { type: "value", format: number, editable: false },
+    upper_temp: { type: "value", format: number },
+    lower_temp: { type: "value", format: number },
+    Temp_dif: { type: "value", format: number },
     frost: { type: "bool" },
     child_lock: { type: "bool" },
     switch: { type: "bool" },
   },
   waterValveController: {
+    switch: { type: "bool" },
     use_time: { type: "value" },
     alarm: { type: "bool" },
     cleaning: { type: "bool" },

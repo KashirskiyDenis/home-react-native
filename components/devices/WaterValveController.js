@@ -32,7 +32,7 @@ const WaterValveController = ({
             <ValueRow
               key={property.code}
               label={label}
-              value={property.value}
+              value={`${property.value} мин.`}
               valueStyle={commonStyles.textBold}
               {...(config.editable !== false && {
                 accessory: "edit",

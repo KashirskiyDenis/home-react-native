@@ -13,6 +13,7 @@ import modalStyles from "../styles/modalStyles";
 import commonStyles from "../styles/commonStyles";
 
 const SelectionModal = ({
+  title = "Изменить свойство",
   visible,
   value,
   data,
@@ -24,10 +25,10 @@ const SelectionModal = ({
   const [showBottomBorder, setShowBottomBorder] = useState(false);
 
   const handleScroll = (event) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    const { layoutMeasurement, contentSize } = event.nativeEvent;
-    const atTop = offsetY > 0;
-    const atBottom = contentSize.height - layoutMeasurement.height > offsetY;
+    const { layoutMeasurement, contentSize, contentOffset } = event.nativeEvent;
+    const atTop = contentOffset.y > 0;
+    const atBottom =
+      contentSize.height - layoutMeasurement.height > contentOffset.y;
 
     setShowTopBorder(atTop);
     setShowBottomBorder(atBottom);
@@ -77,7 +78,7 @@ const SelectionModal = ({
                 showBottomBorder ? commonStyles.modalScrollBorderBottom : null,
               ]}
             >
-              Изменить свойство
+              {title}
             </Text>
             <View style={[modalStyles.modalScrollBlock]}>
               <ScrollView onScroll={handleScroll}>{renderItem()}</ScrollView>

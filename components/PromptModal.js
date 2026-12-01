@@ -14,7 +14,14 @@ import {
 } from "../constants/colors";
 import modalStyles from "../styles/modalStyles";
 
-const PromptModal = ({ visible, value, onChangeValue, onClose, onSubmit }) => {
+const PromptModal = ({
+  title = "Изменить свойство",
+  visible,
+  value,
+  onChangeValue,
+  onClose,
+  onSubmit,
+}) => {
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -41,15 +48,15 @@ const PromptModal = ({ visible, value, onChangeValue, onClose, onSubmit }) => {
     >
       <KeyboardAvoidingView behavior="padding" style={modalStyles.centeredView}>
         <View style={modalStyles.modalView}>
+          <Text style={modalStyles.modalTextTitle}>{title}</Text>
           <View style={modalStyles.modalTextBlock}>
-            <Text style={modalStyles.modalTextTitle}>Изменить свойство</Text>
             <TextInput
               ref={inputRef}
               style={modalStyles.modalTextInput}
               placeholder="Новое значение"
               placeholderTextColor={COLOR_TEXT_SECONDARY}
               onChangeText={onChangeValue}
-              value={value}
+              value={value == null ? "" : String(value)}
               returnKeyType="done"
               submitBehavior="submit"
               onSubmitEditing={() => {

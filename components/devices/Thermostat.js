@@ -20,7 +20,7 @@ const Thermostat = ({ properties, onPropertyChange, onEditPress }) => {
             <ValueRow
               key={property.code}
               label={label}
-              value={config.format(property.value)}
+              value={config.format(property.value, property.values?.scale)}
               valueStyle={commonStyles.textBold}
               {...(config.editable !== false && {
                 accessory: "edit",

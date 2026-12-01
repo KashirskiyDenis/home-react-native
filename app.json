@@ -6,23 +6,29 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": false
     },
     "android": {
       "icon": "./assets/icon.png",
-      "edgeToEdgeEnabled": true,
       "package": "com.dkashirskiy.home"
     },
-    "androidStatusBar": {
-      "barStyle": "dark-content"
-    },
+    "plugins": [
+      [
+        "expo-status-bar",
+        {
+          "style": "dark"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "a2159ae6-564e-4c2e-8de8-69a259c96c30"

@@ -22,13 +22,14 @@ const modalStyles = StyleSheet.create({
     borderRadius: 2,
     overflow: "hidden",
   },
-  modalTextBlock: {
-    padding: 24,
-  },
-
   modalScrollBlock: {
     maxHeight: 224,
+    paddingHorizontal: 8,
     flexShrink: 1,
+  },
+  modalTextBlock: {
+    paddingHorizontal: 24,
+    paddingBottom: 20,
   },
   modalTextTitle: {
     fontSize: 20,

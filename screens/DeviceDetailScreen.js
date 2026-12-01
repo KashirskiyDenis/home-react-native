@@ -8,11 +8,13 @@ import {
 } from "react-native";
 import { ENDPOINTS, ABORT_TIMEOUT_MS } from "../constants/api";
 import { COLOR_STATE_ONLINE, COLOR_STATE_OFFLINE } from "../constants/colors";
+import { DEVICE_PROPERTY_LABELS } from "../constants/labels";
 import WaterValveController from "../components/devices/WaterValveController";
 import Thermostat from "../components/devices/Thermostat";
 import ValueRow from "../components/ValueRow";
 import PromptModal from "../components/PromptModal";
 import SelectionModal from "../components/SelectionModal";
+import SliderModal from "../components/SliderModal";
 import commonStyles from "../styles/commonStyles";
 import { apiRequest, handleError } from "../utils/utils";
 
@@ -21,13 +23,18 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   const deviceId = device?.id;
 
   const [currentModalValue, setCurrentModalValue] = useState(null);
+  const [titleModal, setTitleModal] = useState(null);
   const [editingProperty, setEditingProperty] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const [properties, setProperties] = useState([]);
 
-  const isPrompt = editingProperty?.type === "value";
-  const isSelection = editingProperty && !isPrompt;
+  const isSelection = editingProperty?.type === "enum";
+  const isSlider =
+    editingProperty?.type === "value" && !!editingProperty?.values?.step;
+  const isPrompt = editingProperty?.type === "value" && !isSlider;
+
+  const [sliderData, setSliderData] = useState(null);
 
   const controllerRef = useRef(null);
   const isMountedRef = useRef(true);
@@ -40,6 +47,16 @@ const DeviceDetailScreen = ({ navigation, route }) => {
       })),
     [editingProperty],
   );
+
+  useEffect(() => {
+    setTitleModal(DEVICE_PROPERTY_LABELS[editingProperty?.code] ?? "");
+
+    if (editingProperty?.values) {
+      setSliderData(
+        editingProperty?.values?.step ? editingProperty.values : null,
+      );
+    }
+  }, [editingProperty]);
 
   const fetchDeviceProperties = useCallback(async () => {
     controllerRef.current?.abort();
@@ -64,7 +81,21 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         signal: controller.signal,
         method: "POST",
       });
-
+      response.forEach((prop) => {
+        if (prop.code === "temp_current") {
+          prop.values = {
+            scale: 1,
+          };
+        }
+        if (prop.code === "Temp_dif") {
+          prop.values = {
+            max: 6,
+            min: 1,
+            scale: 0,
+            step: 1,
+          };
+        }
+      });
       setProperties(response);
     } catch (error) {
       handleError(error, isTimeout);
@@ -76,8 +107,8 @@ const DeviceDetailScreen = ({ navigation, route }) => {
     }
   }, [deviceId]);
 
-  const updateDeviceProperty = async (statusCode, newValue, oldValue) => {
-    updateProperty(statusCode, newValue);
+  const updateDeviceProperty = async (propertyCode, newValue, oldValue) => {
+    updateProperty(propertyCode, newValue);
 
     controllerRef.current?.abort();
 
@@ -93,18 +124,19 @@ const DeviceDetailScreen = ({ navigation, route }) => {
     if (isMountedRef.current) setRefreshing(true);
 
     try {
-      const response = await apiRequest({
-        endpoint: ENDPOINTS.deviceSetStatus,
+      await apiRequest({
+        endpoint: ENDPOINTS.deviceSetProperty,
         body: {
           deviceId,
-          code: statusCode,
+          code: propertyCode,
           value: newValue,
         },
         signal: controller.signal,
+        method: "POST",
       });
     } catch (error) {
       setRefreshing(false);
-      updateProperty(statusCode, oldValue);
+      updateProperty(propertyCode, oldValue);
       handleError(error, isTimeout);
     } finally {
       clearTimeout(timeoutId);
@@ -134,9 +166,13 @@ const DeviceDetailScreen = ({ navigation, route }) => {
     setCurrentModalValue(null);
   }, []);
 
-  const submitModal = () => {
+  const submitModal = async () => {
     closeModal();
-    updateProperty(editingProperty.code, currentModalValue);
+    await updateDeviceProperty(
+      editingProperty.code,
+      currentModalValue,
+      editingProperty.value,
+    );
   };
 
   const onJournalPress = (journal) => {
@@ -160,6 +196,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   return (
     <>
       <PromptModal
+        title={titleModal}
         visible={isPrompt}
         onClose={closeModal}
         value={currentModalValue}
@@ -167,10 +204,20 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         onSubmit={submitModal}
       />
       <SelectionModal
+        title={titleModal}
         visible={isSelection}
         onClose={closeModal}
         value={currentModalValue}
         data={selectionData}
+        onChangeValue={setCurrentModalValue}
+        onSubmit={submitModal}
+      />
+      <SliderModal
+        title={titleModal}
+        visible={isSlider}
+        onClose={closeModal}
+        value={currentModalValue}
+        data={sliderData}
         onChangeValue={setCurrentModalValue}
         onSubmit={submitModal}
       />
@@ -188,7 +235,6 @@ const DeviceDetailScreen = ({ navigation, route }) => {
             Общая информация
           </Text>
         </View>
-
         <ValueRow label={"Название"} value={device.name} />
         <ValueRow label={"Название продукта"} value={device.product_name} />
         <ValueRow
