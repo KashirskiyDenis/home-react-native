@@ -75,7 +75,7 @@ const SelectionModal = ({
             <Text
               style={[
                 modalStyles.modalTextTitle,
-                showBottomBorder ? commonStyles.modalScrollBorderBottom : null,
+                showBottomBorder ? commonStyles.blockTopShadow : null,
               ]}
             >
               {title}
@@ -86,7 +86,7 @@ const SelectionModal = ({
             <View
               style={[
                 modalStyles.modalButtonBlock,
-                showTopBorder ? commonStyles.modalScrollBorderTop : null,
+                showTopBorder ? commonStyles.blockBottomShadow : null,
               ]}
             >
               <TouchableHighlight

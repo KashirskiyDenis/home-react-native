@@ -36,7 +36,7 @@ const Thermostat = ({ properties, onPropertyChange, onEditPress }) => {
               label={label}
               value={property.value}
               onValueChange={(newValue) => {
-                onPropertyChange?.(property.code, newValue);
+                onPropertyChange?.(property.code, newValue, !newValue);
               }}
             />
           );

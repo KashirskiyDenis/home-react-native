@@ -70,14 +70,6 @@ const modalStyles = StyleSheet.create({
     fontWeight: "500",
     color: COLOR_ACCENT,
   },
-  modalScrollBorderTop: {
-    borderTopWidth: 1,
-    borderTopColor: COLOR_BUTTON_PRESSED,
-  },
-  modalScrollBorderBottom: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLOR_BUTTON_PRESSED,
-  },
 });
 
 export default modalStyles;

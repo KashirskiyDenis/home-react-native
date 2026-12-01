@@ -252,14 +252,14 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         {device.category === "wk" && (
           <Thermostat
             properties={properties}
-            onPropertyChange={updateProperty}
+            onPropertyChange={updateDeviceProperty}
             onEditPress={openModal}
           />
         )}
         {device.category === "sfkzq" && (
           <WaterValveController
             properties={properties}
-            onPropertyChange={updateProperty}
+            onPropertyChange={updateDeviceProperty}
             onEditPress={openModal}
             onSensorPress={onSensorPress}
             onJournalPress={onJournalPress}

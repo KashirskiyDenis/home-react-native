@@ -47,7 +47,7 @@ const commonStyles = StyleSheet.create({
   textSecondary: {
     color: COLOR_TEXT_SECONDARY,
   },
-  blockBTopShadow: {
+  blockTopShadow: {
     boxShadow: [
       {
         offsetX: 0,

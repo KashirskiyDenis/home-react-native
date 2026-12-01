@@ -1,7 +1,7 @@
 import { ScrollView } from "react-native";
 import commonStyles from "../styles/commonStyles";
 import ValueRow from "../components/ValueRow";
-import { SENSOR_EMPTY_VALUE } from "../constants/labels"
+import { SENSOR_EMPTY_VALUE } from "../constants/labels";
 
 const SensorsScreen = ({ route }) => {
   return (
