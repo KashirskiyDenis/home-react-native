@@ -4,7 +4,6 @@ import {
   COLOR_BACKGROUND,
   COLOR_SCRIM,
   COLOR_TEXT_PRIMARY,
-  COLOR_BUTTON_PRESSED,
 } from "../constants/colors";
 
 const modalStyles = StyleSheet.create({

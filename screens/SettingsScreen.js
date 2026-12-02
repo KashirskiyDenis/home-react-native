@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  RefreshControl,
+  Button,
   ScrollView,
   Text,
   TouchableOpacity,

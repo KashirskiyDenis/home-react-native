@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { ENDPOINTS, ABORT_TIMEOUT_MS } from "../constants/api";
+import { ENDPOINTS } from "../constants/api";
 import { COLOR_STATE_ONLINE, COLOR_STATE_OFFLINE } from "../constants/colors";
 import { DEVICE_PROPERTY_LABELS } from "../constants/labels";
 import WaterValveController from "../components/devices/WaterValveController";
@@ -16,7 +16,8 @@ import PromptModal from "../components/PromptModal";
 import SelectionModal from "../components/SelectionModal";
 import SliderModal from "../components/SliderModal";
 import commonStyles from "../styles/commonStyles";
-import { apiRequest, handleError, normalizedProperties } from "../utils/utils";
+import { normalizedProperties } from "../utils/utils";
+import { useRequest } from "../hooks/useRequest";
 
 const DeviceDetailScreen = ({ navigation, route }) => {
   const device = route.params?.device;
@@ -26,7 +27,6 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   const [modalTitle, setModalTitle] = useState(null);
   const [editingProperty, setEditingProperty] = useState(null);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [properties, setProperties] = useState([]);
 
   const isSelection = editingProperty?.type === "enum";
@@ -35,9 +35,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   const isPrompt = editingProperty?.type === "value" && !isSlider;
 
   const [sliderData, setSliderData] = useState(null);
-
-  const controllerRef = useRef(null);
-  const isMountedRef = useRef(true);
+  const { runRequest, refreshing } = useRequest();
 
   const selectionData = useMemo(
     () =>
@@ -58,78 +56,28 @@ const DeviceDetailScreen = ({ navigation, route }) => {
     }
   }, [editingProperty]);
 
-  const fetchDeviceProperties = useCallback(async () => {
-    controllerRef.current?.abort();
+  useEffect(() => {
+    fetchDeviceProperties();
+  }, [fetchDeviceProperties]);
 
-    const controller = new AbortController();
-    controllerRef.current = controller;
-    let isTimeout = false;
-
-    const timeoutId = setTimeout(() => {
-      isTimeout = true;
-      controller.abort();
-    }, ABORT_TIMEOUT_MS);
-
-    if (isMountedRef.current) setRefreshing(true);
-
-    try {
-      const response = await apiRequest({
+  const fetchDeviceProperties = useCallback(
+    () =>
+      runRequest({
         endpoint: ENDPOINTS.deviceProperties,
-        body: {
-          deviceId: deviceId,
-        },
-        signal: controller.signal,
-        method: "POST",
-      });
+        body: { deviceId },
+        onSuccess: (response) => setProperties(normalizedProperties(response)),
+      }),
+    [deviceId, runRequest],
+  );
 
-      setProperties(normalizedProperties(response));
-    } catch (error) {
-      handleError(error, isTimeout);
-    } finally {
-      clearTimeout(timeoutId);
-      if (isMountedRef.current && controllerRef.current === controller) {
-        setRefreshing(false);
-      }
-    }
-  }, [deviceId]);
-
-  const updateDeviceProperty = async (propertyCode, newValue, oldValue) => {
+  const updateDeviceProperty = (propertyCode, newValue, oldValue) => {
     updateProperty(propertyCode, newValue);
 
-    controllerRef.current?.abort();
-
-    const controller = new AbortController();
-    controllerRef.current = controller;
-    let isTimeout = false;
-
-    const timeoutId = setTimeout(() => {
-      isTimeout = true;
-      controller.abort();
-    }, ABORT_TIMEOUT_MS);
-
-    if (isMountedRef.current) setRefreshing(true);
-
-    try {
-      await apiRequest({
-        endpoint: ENDPOINTS.deviceSetProperty,
-        body: {
-          deviceId,
-          code: propertyCode,
-          value: newValue,
-        },
-        signal: controller.signal,
-        method: "POST",
-      });
-    } catch (error) {
-      setRefreshing(false);
-      updateProperty(propertyCode, oldValue);
-      handleError(error, isTimeout);
-    } finally {
-      clearTimeout(timeoutId);
-      if (isMountedRef.current && controllerRef.current === controller) {
-        setRefreshing(false);
-      }
-    }
+    return runRequest({
+      endpoint: ENDPOINTS.deviceSetProperty,
+      body: { deviceId, code: propertyCode, value: newValue },
+      onError: () => updateProperty(propertyCode, oldValue),
+    });
   };
 
   const updateProperty = (code, value) => {
@@ -168,16 +116,6 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   const onSensorPress = (map) => {
     navigation.navigate("Sensors", { sensors: [...map] });
   };
-
-  useEffect(() => {
-    isMountedRef.current = true;
-
-    fetchDeviceProperties();
-    return () => {
-      isMountedRef.current = false;
-      controllerRef.current?.abort();
-    };
-  }, [fetchDeviceProperties]);
 
   return (
     <>

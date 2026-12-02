@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Modal,
   StyleSheet,
@@ -94,12 +93,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     paddingVertical: 2,
-  },
-  textCenter: {
-    textAlign: "center",
-  },
-  textRight: {
-    textAlign: "right",
   },
 });
 
