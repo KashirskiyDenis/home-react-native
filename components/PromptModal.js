@@ -60,7 +60,7 @@ const PromptModal = ({
               returnKeyType="done"
               submitBehavior="submit"
               onSubmitEditing={() => {
-                if (!value.trim()) return;
+                if (String(value ?? "").trim() === "") return;
 
                 onSubmit();
                 Keyboard.dismiss();

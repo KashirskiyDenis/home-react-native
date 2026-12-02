@@ -27,7 +27,7 @@ const commonStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  listItemSubheaders: {
+  listItemSubheader: {
     fontSize: 16,
     color: COLOR_TEXT_SECONDARY,
   },

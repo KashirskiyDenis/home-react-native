@@ -25,11 +25,11 @@ export const parseSensors = (properties) => {
   return result;
 };
 
-function throwError(name, message) {
+const throwError = (name, message) => {
   const error = new Error(message);
   error.name = name;
   throw error;
-}
+};
 
 export const checkResponse = async (response) => {
   const data = await response.json();
@@ -69,4 +69,29 @@ export const handleError = (error, isTimeout) => {
         : (ERROR_LABELS[error.name] ?? ERROR_LABELS.NetworkError),
     [{ text: "OK" }],
   );
+};
+
+export const normalizedProperties = (response) => {
+  return response.map((prop) => {
+    if (prop.code === "temp_current") {
+      return {
+        ...prop,
+        values: {
+          scale: 1,
+        },
+      };
+    }
+    if (prop.code === "Temp_dif") {
+      return {
+        ...prop,
+        values: {
+          max: 6,
+          min: 1,
+          scale: 0,
+          step: 1,
+        },
+      };
+    }
+    return prop;
+  });
 };

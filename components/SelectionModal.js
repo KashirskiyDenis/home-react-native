@@ -65,7 +65,7 @@ const SelectionModal = ({
   return (
     <Modal
       visible={visible}
-      transparent={true}
+      transparent
       animationType="fade"
       onRequestClose={closeModal}
     >
@@ -80,7 +80,7 @@ const SelectionModal = ({
             >
               {title}
             </Text>
-            <View style={[modalStyles.modalScrollBlock]}>
+            <View style={modalStyles.modalScrollBlock}>
               <ScrollView onScroll={handleScroll}>{renderItem()}</ScrollView>
             </View>
             <View

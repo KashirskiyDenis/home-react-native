@@ -29,7 +29,7 @@ const SelectionModal = ({
   return (
     <Modal
       visible={visible}
-      transparent={true}
+      transparent
       animationType="fade"
       onRequestClose={closeModal}
     >
@@ -37,7 +37,7 @@ const SelectionModal = ({
         <TouchableWithoutFeedback>
           <View style={modalStyles.modalView}>
             <Text style={modalStyles.modalTextTitle}>{title}</Text>
-            <View style={[modalStyles.modalTextBlock]}>
+            <View style={modalStyles.modalTextBlock}>
               <View style={styles.flexRow}>
                 <View>
                   <Text

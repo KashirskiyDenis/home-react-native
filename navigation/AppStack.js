@@ -8,7 +8,7 @@ import { COLOR_BACKGROUND } from "../constants/colors";
 
 const Stack = createNativeStackNavigator();
 
-function AppStack() {
+const AppStack = () => {
   return (
     <Stack.Navigator
       initialRouteName="Home"
@@ -53,15 +53,11 @@ function AppStack() {
         component={SettingsScreen}
         options={{
           title: "Настройки",
-          headerRight: () => (
-            <Button
-              title="Update count"
-            />
-          ),
+          headerRight: () => <Button title="Update count" />,
         }}
       />
     </Stack.Navigator>
   );
-}
+};
 
 export default AppStack;

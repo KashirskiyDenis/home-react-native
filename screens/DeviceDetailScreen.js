@@ -16,14 +16,14 @@ import PromptModal from "../components/PromptModal";
 import SelectionModal from "../components/SelectionModal";
 import SliderModal from "../components/SliderModal";
 import commonStyles from "../styles/commonStyles";
-import { apiRequest, handleError } from "../utils/utils";
+import { apiRequest, handleError, normalizedProperties } from "../utils/utils";
 
 const DeviceDetailScreen = ({ navigation, route }) => {
   const device = route.params?.device;
   const deviceId = device?.id;
 
   const [currentModalValue, setCurrentModalValue] = useState(null);
-  const [titleModal, setTitleModal] = useState(null);
+  const [modalTitle, setModalTitle] = useState(null);
   const [editingProperty, setEditingProperty] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -49,7 +49,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   );
 
   useEffect(() => {
-    setTitleModal(DEVICE_PROPERTY_LABELS[editingProperty?.code] ?? "");
+    setModalTitle(DEVICE_PROPERTY_LABELS[editingProperty?.code] ?? "");
 
     if (editingProperty?.values) {
       setSliderData(
@@ -81,22 +81,8 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         signal: controller.signal,
         method: "POST",
       });
-      response.forEach((prop) => {
-        if (prop.code === "temp_current") {
-          prop.values = {
-            scale: 1,
-          };
-        }
-        if (prop.code === "Temp_dif") {
-          prop.values = {
-            max: 6,
-            min: 1,
-            scale: 0,
-            step: 1,
-          };
-        }
-      });
-      setProperties(response);
+
+      setProperties(normalizedProperties(response));
     } catch (error) {
       handleError(error, isTimeout);
     } finally {
@@ -196,7 +182,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
   return (
     <>
       <PromptModal
-        title={titleModal}
+        title={modalTitle}
         visible={isPrompt}
         onClose={closeModal}
         value={currentModalValue}
@@ -204,7 +190,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         onSubmit={submitModal}
       />
       <SelectionModal
-        title={titleModal}
+        title={modalTitle}
         visible={isSelection}
         onClose={closeModal}
         value={currentModalValue}
@@ -213,7 +199,7 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         onSubmit={submitModal}
       />
       <SliderModal
-        title={titleModal}
+        title={modalTitle}
         visible={isSlider}
         onClose={closeModal}
         value={currentModalValue}
@@ -231,23 +217,21 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         }
       >
         <View style={commonStyles.listItem}>
-          <Text style={[commonStyles.listItemSubheaders]}>
-            Общая информация
-          </Text>
+          <Text style={commonStyles.listItemSubheader}>Общая информация</Text>
         </View>
-        <ValueRow label={"Название"} value={device.name} />
-        <ValueRow label={"Название продукта"} value={device.product_name} />
+        <ValueRow label="Название" value={device.name} />
+        <ValueRow label="Название продукта" value={device.product_name} />
         <ValueRow
-          label={"Интернет статус"}
+          label="Интернет статус"
           value={device.online ? "Online" : "Offline"}
           valueStyle={[
             commonStyles.textBold,
             device.online ? styles.stateOnline : styles.stateOffline,
           ]}
         />
-        <ValueRow label={"Категория"} value={device.category_title} />
+        <ValueRow label="Категория" value={device.category_title} />
         <View style={commonStyles.listItem}>
-          <Text style={[commonStyles.listItemSubheaders]}>Свойства</Text>
+          <Text style={commonStyles.listItemSubheader}>Свойства</Text>
         </View>
         {device.category === "wk" && (
           <Thermostat

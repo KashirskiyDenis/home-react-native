@@ -2,7 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import commonStyles from "../styles/commonStyles";
 import { ACCESSORY_CONFIG } from "../constants/labels";
 
-const ValueRow = ({ label, value, accessory, valueStyle, onPress })=> {
+const ValueRow = ({ label, value, accessory, valueStyle, onPress }) => {
   return (
     <View style={commonStyles.listItem}>
       <View style={commonStyles.listItemFlexRow}>
@@ -27,6 +27,6 @@ const ValueRow = ({ label, value, accessory, valueStyle, onPress })=> {
       </View>
     </View>
   );
-}
+};
 
 export default ValueRow;

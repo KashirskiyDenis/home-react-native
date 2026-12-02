@@ -58,11 +58,12 @@ const WaterValveController = ({
               label={label}
               value={property.value}
               onValueChange={(newValue) => {
-                onPropertyChange?.(property.code, newValue);
+                onPropertyChange?.(property.code, newValue, !newValue);
               }}
             />
           );
         }
+        return null;
       })}
     </View>
   );
