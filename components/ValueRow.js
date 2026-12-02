@@ -9,7 +9,7 @@ const ValueRow = ({ label, value, accessory, valueStyle, onPress }) => {
         <Text style={commonStyles.listItemText}>
           {label}
           <>
-            <Text style={commonStyles.listItemText}>: </Text>
+            {value && <Text style={commonStyles.listItemText}>: </Text>}
             <Text style={[commonStyles.listItemText, valueStyle]}>{value}</Text>
           </>
         </Text>

@@ -219,8 +219,8 @@ const DeviceDetailScreen = ({ navigation, route }) => {
         <View style={commonStyles.listItem}>
           <Text style={commonStyles.listItemSubheader}>Общая информация</Text>
         </View>
-        <ValueRow label="Название" value={device.name} />
-        <ValueRow label="Название продукта" value={device.product_name} />
+        <ValueRow label="Название" value={device?.name} />
+        <ValueRow label="Название продукта" value={device?.product_name} />
         <ValueRow
           label="Интернет статус"
           value={device.online ? "Online" : "Offline"}

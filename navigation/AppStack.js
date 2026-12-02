@@ -31,7 +31,7 @@ const AppStack = () => {
         name="DeviceDetail"
         component={DeviceDetailScreen}
         options={({ route }) => ({
-          title: route.params?.device.name || "Устройство",
+          title: route.params?.device?.name || "Устройство",
         })}
       />
       <Stack.Screen
