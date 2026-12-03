@@ -21,18 +21,14 @@ const SelectionModal = ({
   onClose,
   onSubmit,
 }) => {
-  const closeModal = () => {
-    onClose();
-  };
-
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={closeModal}
+      onRequestClose={onClose}
     >
-      <TouchableOpacity onPress={closeModal} style={modalStyles.centeredView}>
+      <TouchableOpacity onPress={onClose} style={modalStyles.centeredView}>
         <TouchableWithoutFeedback>
           <View style={modalStyles.modalView}>
             <Text style={modalStyles.modalTextTitle}>{title}</Text>
@@ -69,7 +65,7 @@ const SelectionModal = ({
               <TouchableHighlight
                 underlayColor={COLOR_BUTTON_PRESSED}
                 style={modalStyles.modalButton}
-                onPress={closeModal}
+                onPress={onClose}
               >
                 <Text style={modalStyles.modalButtonText}>ОТМЕНА</Text>
               </TouchableHighlight>
